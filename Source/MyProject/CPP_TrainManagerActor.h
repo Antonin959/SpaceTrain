@@ -26,8 +26,10 @@ public:
 	bool Initialize(UWorld* world, AActor* train, int wagonsCount, const TSubclassOf<AActor> wagonPrefab);
 
 
-	void MoveTrain(const TArray<AStaticMeshActor*>& planetsArray, FVector trainPos, float forceMultiplier);
+	void MoveTrain(const TArray<AStaticMeshActor*>& planetsArray, const FVector trainPos, float forceMultiplier);
 	void RotateTrain();
+	void UpdateSpline(const FVector trainPos, float splineUpdteTimer);
+	void UpdateWagons(const FVector trainPos, float wagonsOffset);
 };
 
 UCLASS()
@@ -45,20 +47,10 @@ protected:
 
 	TArray<FTrainData> trainDatas;
 
-	UPrimitiveComponent* locomotive;
-	USplineComponent* spline;
-
-	TArray<AActor*> wagons;
-
 	float splineUpdateTimer;
 
-	bool initializeCompleted, isDead;
+	bool initializeCompleted;
 
-	void MoveTrain(UPrimitiveComponent* trainDataLocomotive, FVector trainPos);
-	void RotateTrain(UPrimitiveComponent* trainDataLocomotive);
-	void UpdateSpline(const FVector trainPos, float deltaTime);
-	void UpdateWagons(const FVector trainPos);
-	void OnHit(const FVector trainPos);
 	void DestroyTrain();
 
 	UFUNCTION(BlueprintCallable)

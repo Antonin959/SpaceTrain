@@ -25,13 +25,13 @@ void ACPP_TrainManagerActor::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	if (!initializeCompleted || isDead)
+	if (!initializeCompleted)
 		return;
 
 	UpdateTrain(DeltaTime);
 }
 
-void FTrainData::MoveTrain(const TArray<AStaticMeshActor*>& planetsArray, FVector trainPos, float forceMultiplier)
+void FTrainData::MoveTrain(const TArray<AStaticMeshActor*>& planetsArray, const FVector trainPos, float forceMultiplier)
 {
 	for (AStaticMeshActor* planet : planetsArray)
 	{
@@ -54,11 +54,8 @@ void FTrainData::RotateTrain()
 	locomotive->SetWorldRotation(locomotive->GetPhysicsLinearVelocity().Rotation());
 }
 
-void ACPP_TrainManagerActor::UpdateSpline(const FVector trainPos, float deltaTime)
+void FTrainData::UpdateSpline(const FVector trainPos, float splineUpdateTimer)
 {
-	//float deltaTime = locomotive->GetWorld()->GetDeltaSeconds();
-	splineUpdateTimer += deltaTime;
-
 	float speedTimeMultiplier = 1 / (locomotive->GetPhysicsLinearVelocity().Length() / 1000);
 
 	if (splineUpdateTimer >= 0.25f * speedTimeMultiplier)
@@ -74,8 +71,10 @@ void ACPP_TrainManagerActor::UpdateSpline(const FVector trainPos, float deltaTim
 	spline->UpdateSpline();
 }
 
-void ACPP_TrainManagerActor::UpdateWagons(const FVector trainPos)
+void FTrainData::UpdateWagons(const FVector trainPos, float wagonsOffset)
 {
+	int wagonsCount = wagons.Num();
+
 	int splineCount = spline->GetNumberOfSplinePoints();
 
 	if (splineCount < 2 || wagonsCount <= 0)
@@ -145,78 +144,12 @@ void ACPP_TrainManagerActor::UpdateTrain(float deltaTime)
 		FVector trainPos = trainData.train->GetActorLocation();
 
 		trainData.MoveTrain(planetsArray, trainPos, forceMultiplier);
-
 		trainData.RotateTrain();
+		trainData.UpdateSpline(trainPos, splineUpdateTimer);
+		trainData.UpdateWagons(trainPos, wagonsOffset);
 	}
 
-
-	/*FVector trainPos = train->GetActorLocation();
-
-	MoveTrain(trainPos);
-
-	RotateTrain();
-
-	UpdateSpline(trainPos, deltaTime);
-
-	UpdateWagons(trainPos);
-
-	OnHit(trainPos);*/
-}
-
-bool ACPP_TrainManagerActor::Initialize()
-{
-	isDead = false;
-	splineUpdateTimer = 0.0f;
-
-	USceneComponent* trainSceneComponent = train->GetRootComponent();
-
-	if (!trainSceneComponent)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Red, TEXT("train root component cast failed"));
-		return false;
-	}
-
-	locomotive = Cast<UPrimitiveComponent>(trainSceneComponent);
-
-	if (!locomotive)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Red, TEXT("train primitive component cast failed"));
-		return false;
-	}
-
-	float childCount = trainSceneComponent->GetNumChildrenComponents();
-	if (childCount < 1)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Red, TEXT("train root invalid child count"));
-		return false;
-	}
-
-	spline = Cast<USplineComponent>(trainSceneComponent->GetChildComponent(0)->GetChildComponent(0));
-
-	if (!spline)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Red, TEXT("train spline component cast failed"));
-		return false;
-	}
-
-	spline->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
-
-	if (!wagonPrefab)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Red, TEXT("wagon prefab class not set"));
-		return false;
-	}
-
-	wagons.SetNum(wagonsCount);
-	for (int index = 0; index < wagonsCount; index++)
-	{
-		wagons[index] = GetWorld()->SpawnActor<AActor>(wagonPrefab, train->GetActorLocation(), FRotator(0, 0, 0));
-		wagons[index]->SetActorHiddenInGame(true);
-	}
-
-
-	locomotive->AddImpulse(initialForce * forceMultiplier);
-	return true;
+	splineUpdateTimer += deltaTime;
 }
 
 void ACPP_TrainManagerActor::CreateTrain()
