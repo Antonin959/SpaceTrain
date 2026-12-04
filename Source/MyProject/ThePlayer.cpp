@@ -29,6 +29,16 @@ void AThePlayer::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
+	UEnhancedInputComponent* Input = Cast<UEnhancedInputComponent>(PlayerInputComponent);
+
+	Input->BindAction(PlayerInputAction, ETriggerEvent::Started, this, &AThePlayer::SpawnTrainEvent);
+}
+
+void AThePlayer::SpawnTrainEvent()
+{
+	GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Red, TEXT("input event started"));
+
+	trainManager->CreateTrain(FVector(0, 0, 0), 3);
 }
 
 void AThePlayer::DoMyDamate(int damage)
@@ -45,8 +55,4 @@ void AThePlayer::InitializeStart(ACPP_TrainManagerActor* _trainManager)
 	}
 
 	trainManager = _trainManager;
-
-	trainManager->CreateTrain();
-
-	GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Red, TEXT("azertyu"));
 }

@@ -5,6 +5,8 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "CPP_TrainManagerActor.h"
+#include "EnhancedInputComponent.h"
+#include "InputAction.h"
 #include "ThePlayer.generated.h"
 
 UCLASS()
@@ -38,4 +40,9 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	void InitializeStart(ACPP_TrainManagerActor* _trainManager);
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	UInputAction* PlayerInputAction;
+
+	void SpawnTrainEvent();
 };

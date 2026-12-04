@@ -99,7 +99,7 @@ void FTrainData::UpdateWagons(const FVector trainPos, float wagonsOffset)
 
 void ACPP_TrainManagerActor::OnHit(const FVector trainPos)
 {
-	FHitResult hit;
+	/*FHitResult hit;
 	FCollisionQueryParams params;
 	params.AddIgnoredActor(train);
 
@@ -126,15 +126,15 @@ void ACPP_TrainManagerActor::OnHit(const FVector trainPos)
 			}
 		}
 	}
-
+	*/
 }
 
 void ACPP_TrainManagerActor::DestroyTrain()
 {
-	train->Destroy();
+	/*train->Destroy();
 	for (AActor* wagon : wagons)
 		wagon->Destroy();
-	isDead = true;
+	isDead = true;*/
 }
 
 void ACPP_TrainManagerActor::UpdateTrain(float deltaTime)
@@ -152,15 +152,21 @@ void ACPP_TrainManagerActor::UpdateTrain(float deltaTime)
 	splineUpdateTimer += deltaTime;
 }
 
-void ACPP_TrainManagerActor::CreateTrain()
+void ACPP_TrainManagerActor::CreateTrain(FVector spawnPosition, int inWagonsCount)
 {
 	UWorld* world = GetWorld();
 
-	AActor* newTrain = world->SpawnActor<AActor>(train->GetClass(), FVector(0, 0, 0), FRotator(0, 0, 0));
+	AActor* newTrain = world->SpawnActor<AActor>(train->GetClass(), spawnPosition, FRotator(0, 0, 0));
+
+	if (!newTrain)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Red, TEXT("new train not added : SpawnActor not successful"));
+		return;
+	}
 
 	FTrainData newTrainData;
 
-	if (!newTrainData.Initialize(world, newTrain, 3, wagonPrefab))
+	if (!newTrainData.Initialize(world, newTrain, inWagonsCount, wagonPrefab))
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Red, TEXT("new train not added : initialize not successful"));
 		return;
@@ -218,6 +224,6 @@ bool FTrainData::Initialize(UWorld* world, AActor* inTrain, int wagonsCount, con
 		wagons[index]->SetActorHiddenInGame(true);
 	}
 
-	GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Red, TEXT("IT IS WORKING"));
+	GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Red, TEXT("spawning train finished"));
 	return true;
 }

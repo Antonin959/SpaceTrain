@@ -56,14 +56,13 @@ protected:
 	UFUNCTION(BlueprintCallable)
 	void UpdateTrain(float deltaTime);
 
-	UFUNCTION(BlueprintCallable)
-	bool Initialize();
-
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
-	void CreateTrain();
+	void CreateTrain(FVector spawnPosition, int inWagonsCount);
+
+	void OnHit(const FVector trainPos);
 
 	UPROPERTY(EditInstanceOnly, BlueprintReadWrite)
 	TArray<AStaticMeshActor*> planetsArray;
