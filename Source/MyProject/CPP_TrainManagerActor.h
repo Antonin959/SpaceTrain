@@ -24,12 +24,14 @@ public:
 	TArray<AActor*> wagons;
 
 	bool Initialize(UWorld* world, AActor* train, int wagonsCount, const TSubclassOf<AActor> wagonPrefab);
-
+	bool isDead;
 
 	void MoveTrain(const TArray<AStaticMeshActor*>& planetsArray, const FVector trainPos, float forceMultiplier);
 	void RotateTrain();
 	void UpdateSpline(const FVector trainPos, float splineUpdteTimer);
 	void UpdateWagons(const FVector trainPos, float wagonsOffset);
+	void OnHit(UWorld* world, const FVector trainPos, float collisionSphereSize);
+	void DestroyTrain();
 };
 
 UCLASS()
@@ -51,8 +53,6 @@ protected:
 
 	bool initializeCompleted;
 
-	void DestroyTrain();
-
 	UFUNCTION(BlueprintCallable)
 	void UpdateTrain(float deltaTime);
 
@@ -61,8 +61,6 @@ public:
 	virtual void Tick(float DeltaTime) override;
 
 	void CreateTrain(FVector spawnPosition, int inWagonsCount, FVector initialForce);
-
-	void OnHit(const FVector trainPos);
 
 	UPROPERTY(EditInstanceOnly, BlueprintReadWrite)
 	TArray<AStaticMeshActor*> planetsArray;

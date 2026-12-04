@@ -97,18 +97,18 @@ void FTrainData::UpdateWagons(const FVector trainPos, float wagonsOffset)
 	}
 }
 
-void ACPP_TrainManagerActor::OnHit(const FVector trainPos)
+void FTrainData::OnHit(UWorld* world, const FVector trainPos, float collisionSphereSize)
 {
-	/*FHitResult hit;
+	FHitResult hit;
 	FCollisionQueryParams params;
 	params.AddIgnoredActor(train);
 
 	FVector collCenter = trainPos + train->GetActorForwardVector() * 100;
 
 	TArray<FOverlapResult> Overlaps;
-	bool hasHit = GetWorld()->OverlapMultiByChannel(Overlaps, collCenter, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(collisionSphereSize), params);
+	bool hasHit = world->OverlapMultiByChannel(Overlaps, collCenter, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(collisionSphereSize), params);
 	
-	if (enableDebugs) DrawDebugSphere(GetWorld(), collCenter, collisionSphereSize, 8, hasHit ? FColor::Green : FColor::Red, false, 0.05f);
+	// DrawDebugSphere(GetWorld(), collCenter, collisionSphereSize, 8, hasHit ? FColor::Green : FColor::Red, false, 0.05f);
 
 
 	if (hasHit)
@@ -119,34 +119,39 @@ void ACPP_TrainManagerActor::OnHit(const FVector trainPos)
 			{		
 				if (hitActor->ActorHasTag(FName("Planet")))
 				{
-					if (enableDebugs) GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Red, FString::Printf(TEXT("train hit: %s"), *hitActor->GetClass()->GetName()));
+					// GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Red, FString::Printf(TEXT("train hit: %s"), *hitActor->GetClass()->GetName()));
 
 					DestroyTrain();
 				}
 			}
 		}
 	}
-	*/
 }
 
-void ACPP_TrainManagerActor::DestroyTrain()
+void FTrainData::DestroyTrain()
 {
-	/*train->Destroy();
+	train->Destroy();
 	for (AActor* wagon : wagons)
 		wagon->Destroy();
-	isDead = true;*/
+	isDead = true;
 }
 
 void ACPP_TrainManagerActor::UpdateTrain(float deltaTime)
 {
+	UWorld* world = GetWorld();
+
 	for (FTrainData& trainData : trainDatas)
 	{
+		if (trainData.isDead)
+			continue;
+
 		FVector trainPos = trainData.train->GetActorLocation();
 
 		trainData.MoveTrain(planetsArray, trainPos, forceMultiplier);
 		trainData.RotateTrain();
 		trainData.UpdateSpline(trainPos, splineUpdateTimer);
 		trainData.UpdateWagons(trainPos, wagonsOffset);
+		//trainData.OnHit(world, trainPos, collisionSphereSize);
 	}
 
 	splineUpdateTimer += deltaTime;
@@ -171,12 +176,8 @@ void ACPP_TrainManagerActor::CreateTrain(FVector spawnPosition, int inWagonsCoun
 		GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Red, TEXT("new train not added : initialize not successful"));
 		return;
 	}
-
-	GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Red, FString::Printf(TEXT("ADD IMPULSE : Actor=%s | Component=%s | Physics=%d"),
-		*newTrainData.locomotive->GetOwner()->GetName(),
-		*newTrainData.locomotive->GetName(),
-		newTrainData.locomotive->IsSimulatingPhysics()));
-
+	
+	newTrainData.isDead = false;
 	newTrainData.locomotive->AddImpulse(initialForce * forceMultiplier);
 	trainDatas.Add(newTrainData);
 }
