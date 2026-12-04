@@ -25,6 +25,11 @@ protected:
 private:
 	ACPP_TrainManagerActor* trainManager;
 
+	APlayerController* playerController;
+
+	void SpawnTrainEvent();
+	void ClicEvent();
+
 public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
@@ -42,7 +47,11 @@ public:
 	void InitializeStart(ACPP_TrainManagerActor* _trainManager);
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	UInputAction* PlayerInputAction;
+	UInputAction* forceSpawnInputAction;
 
-	void SpawnTrainEvent();
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	UInputAction* clicInputAction;
+
+	UPROPERTY(EditInstanceOnly, BlueprintReadWrite)
+	AActor* aaa;
 };

@@ -152,7 +152,7 @@ void ACPP_TrainManagerActor::UpdateTrain(float deltaTime)
 	splineUpdateTimer += deltaTime;
 }
 
-void ACPP_TrainManagerActor::CreateTrain(FVector spawnPosition, int inWagonsCount)
+void ACPP_TrainManagerActor::CreateTrain(FVector spawnPosition, int inWagonsCount, FVector initialForce)
 {
 	UWorld* world = GetWorld();
 
@@ -172,6 +172,12 @@ void ACPP_TrainManagerActor::CreateTrain(FVector spawnPosition, int inWagonsCoun
 		return;
 	}
 
+	GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Red, FString::Printf(TEXT("ADD IMPULSE : Actor=%s | Component=%s | Physics=%d"),
+		*newTrainData.locomotive->GetOwner()->GetName(),
+		*newTrainData.locomotive->GetName(),
+		newTrainData.locomotive->IsSimulatingPhysics()));
+
+	newTrainData.locomotive->AddImpulse(initialForce * forceMultiplier);
 	trainDatas.Add(newTrainData);
 }
 bool FTrainData::Initialize(UWorld* world, AActor* inTrain, int wagonsCount, const TSubclassOf<AActor> wagonPrefab)
@@ -193,6 +199,9 @@ bool FTrainData::Initialize(UWorld* world, AActor* inTrain, int wagonsCount, con
 		GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Red, TEXT("train primitive component cast failed"));
 		return false;
 	}
+
+	locomotive->SetSimulatePhysics(true);
+	locomotive->SetEnableGravity(false);
 
 	float childCount = trainSceneComponent->GetNumChildrenComponents();
 	if (childCount < 1)

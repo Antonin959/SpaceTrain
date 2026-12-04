@@ -15,13 +15,23 @@ AThePlayer::AThePlayer()
 void AThePlayer::BeginPlay()
 {
 	Super::BeginPlay();
+
+	playerController = Cast<APlayerController>(GetController());
+
+	if (!playerController)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Red, TEXT("playerController not valid"));
+		return;
+	}
+
+	playerController->bShowMouseCursor = true;
+	playerController->SetInputMode(FInputModeGameAndUI());
 }
 
 // Called every frame
 void AThePlayer::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-
 }
 
 // Called to bind functionality to input
@@ -31,14 +41,36 @@ void AThePlayer::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent
 
 	UEnhancedInputComponent* Input = Cast<UEnhancedInputComponent>(PlayerInputComponent);
 
-	Input->BindAction(PlayerInputAction, ETriggerEvent::Started, this, &AThePlayer::SpawnTrainEvent);
+	Input->BindAction(forceSpawnInputAction, ETriggerEvent::Started, this, &AThePlayer::SpawnTrainEvent);
+	Input->BindAction(clicInputAction, ETriggerEvent::Started, this, &AThePlayer::ClicEvent);
 }
 
 void AThePlayer::SpawnTrainEvent()
 {
 	GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Red, TEXT("input event started"));
 
-	trainManager->CreateTrain(FVector(0, 0, 0), 3);
+	trainManager->CreateTrain(FVector(0, 0, 0), 3, FVector(0, 0, 10));
+}
+
+void AThePlayer::ClicEvent()
+{
+	FVector worldPosition, worldDirection;
+	playerController->DeprojectMousePositionToWorld(worldPosition, worldDirection);
+
+	FHitResult hit;
+	bool bHit = GetWorld()->LineTraceSingleByChannel(hit, worldPosition, worldPosition + worldDirection * 10000, ECC_Visibility);
+
+	if (bHit)
+	{
+		AActor* hitActor = hit.GetActor();
+
+		FVector normal = hit.ImpactNormal;
+		FVector hitPosition = hit.ImpactPoint;
+
+		//aaa->SetActorLocation(hitPosition);
+
+		trainManager->CreateTrain(hit.ImpactPoint + hit.ImpactNormal * 100, 3, hit.ImpactNormal * 1000);
+	}
 }
 
 void AThePlayer::DoMyDamate(int damage)

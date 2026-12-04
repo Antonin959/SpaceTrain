@@ -60,7 +60,7 @@ public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
-	void CreateTrain(FVector spawnPosition, int inWagonsCount);
+	void CreateTrain(FVector spawnPosition, int inWagonsCount, FVector initialForce);
 
 	void OnHit(const FVector trainPos);
 
@@ -77,16 +77,10 @@ public:
 	TSubclassOf<AActor> wagonPrefab;
 
 	UPROPERTY(EditInstanceOnly, BlueprintReadWrite)
-	int wagonsCount;
-
-	UPROPERTY(EditInstanceOnly, BlueprintReadWrite)
 	float wagonsOffset;
 
 	UPROPERTY(EditInstanceOnly, BlueprintReadWrite)
 	float collisionSphereSize;
-
-	UPROPERTY(EditInstanceOnly, BlueprintReadWrite)
-	FVector initialForce;
 
 	UPROPERTY(EditInstanceOnly, BlueprintReadWrite)
 	bool enableDebugs;
