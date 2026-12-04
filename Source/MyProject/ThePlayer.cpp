@@ -49,7 +49,7 @@ void AThePlayer::SpawnTrainEvent()
 {
 	GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Red, TEXT("input event started"));
 
-	trainManager->CreateTrain(FVector(0, 0, 0), 3, FVector(0, 0, 10));
+	trainManager->CreateTrain(FVector(0, 0, 0), 3, FVector(0, 0, 0));
 }
 
 void AThePlayer::ClicEvent()
@@ -69,7 +69,7 @@ void AThePlayer::ClicEvent()
 
 		//aaa->SetActorLocation(hitPosition);
 
-		trainManager->CreateTrain(hit.ImpactPoint + hit.ImpactNormal * 100, 3, hit.ImpactNormal * 1000);
+		trainManager->CreateTrain(hit.ImpactPoint + hit.ImpactNormal * 500, 3, hit.ImpactNormal * 0.12f);
 	}
 }
 
